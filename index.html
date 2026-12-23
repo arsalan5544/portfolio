@@ -6,7 +6,7 @@
     <title>Arsalan Ahmed</title>
 
     <!-- Favicon -->
-    <link rel="icon" href="images/eyemoji.png" type="image/png">
+    <link rel="icon" href="images/bookfavi.png" type="image/png">
 
     <style>
         /* Reset */
@@ -18,10 +18,6 @@
 
         body {
             font-family: 'courier new', monospace, sans-serif;
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
             text-align: center;
             color: #fff;
         }
@@ -45,13 +41,14 @@
         .overlay {
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.15);
+            background: rgba(0, 0, 0, 0.30);
             z-index: -1;
         }
 
-        /* Top-right links */
+        /* Top-right links (first screen only) */
         header {
-            position: fixed;
+            position: absolute;
+            z-index: 2;
             top: 20px;
             right: 20px;
         }
@@ -107,6 +104,68 @@
             opacity: 0.7;
         }
 
+        /* Scroll snaps between the two parts */
+        html { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+
+        .part {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 80px 20px;
+            scroll-snap-align: start;
+        }
+
+        #second { position: relative; isolation: isolate; background: #111; }
+
+        /* Second screen photos, crossfading like the first */
+        .bg2 {
+            position: absolute;
+            inset: 0;
+            z-index: -2;
+            background: center / cover no-repeat;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+        }
+
+        .bg2.active { opacity: 1; }
+
+        #second::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.15));
+        }
+
+        .timeline { width: 100%; max-width: 600px; text-align: left; }
+
+        .timeline h2 { margin: 2rem 0 1rem; }
+
+        .item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Logos: transparent PNGs */
+        .item img {
+            width: 72px;
+            height: 72px;
+            flex-shrink: 0;
+            object-fit: contain;
+        }
+
+        .item a { flex-shrink: 0; }
+        .item a img { display: block; transition: transform 0.2s ease, opacity 0.2s ease; }
+        .item a img:hover { transform: translateY(-3px); opacity: 0.7; }
+
+        #third { background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('images/wallnew.jpg') center / cover no-repeat, #111; }
+
+        #extras { position: relative; background: #111; }
+
         /* Mobile */
         @media (max-width: 600px) {
             main h1 { font-size: 2.2rem; }
@@ -121,7 +180,6 @@
     <div class="bg active" style="background-image: url('images/backgroundfinal.jpg')"></div>
     <div class="bg"        style="background-image: url('images/onewayrerzied.jpg')"></div>
     <div class="bg" style="background-image: url('images/greenside.jpg')"></div>
-    <div class="bg" style="background-image: url('images/treetop.jpg')"></div>
 
     <!-- Overlay -->
     <div class="overlay"></div>
@@ -132,6 +190,8 @@
         <a href="privacy.html">Privacy Policy 🔒</a>
     </header>
 
+    <!-- Part 1 -->
+    <section class="part">
     <!-- Interactive container -->
     <div class="interactive-container">
         <main>
@@ -150,18 +210,73 @@
             </nav>
         </main>
     </div>
+    </section>
+
+    <!-- Part 2 -->
+    <section class="part" id="second">
+        <div class="bg2 active" style="background-image: url('images/secondback.jpg')"></div>
+        <div class="bg2" style="background-image: url('images/treetop.jpg')"></div>
+        <div class="timeline">
+            <h2>Work Experience</h2>
+            <div class="item">
+                <a href="https://www.renesas.com/en/products/memory-logic" target="_blank" rel="noopener">
+                    <img src="images/renesaslogo.png" alt="Renesas logo">
+                </a>
+                <div>
+                    <h3>Renesas</h3>
+                    <p>Test Engineer</p>
+                </div>
+            </div>
+            <h2>Education</h2>
+            <div class="item">
+                <a href="https://www.cis.upenn.edu/mas-in-cs/" target="_blank" rel="noopener">
+                    <img src="images/upennlogo.png" alt="University of Pennsylvania logo">
+                </a>
+                <div>
+                    <h3>University of Pennsylvania</h3>
+                    <p>Master’s in Computer Science (in progress)</p>
+                </div>
+            </div>
+            <div class="item">
+                <a href="https://www.ucdavis.edu/majors/electrical-engineering" target="_blank" rel="noopener">
+                    <img src="images/ucdavislogo.png" alt="UC Davis logo">
+                </a>
+                <div>
+                    <h3>UC Davis</h3>
+                    <p>B.S. in Electrical Engineering</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Part 3 -->
+    <section class="part" id="third">
+        <h2>Projects</h2>
+        <p>Coming soon...</p>
+    </section>
+
+    <!-- Part 4 -->
+    <section class="part" id="extras">
+        <h2>Extras</h2>
+        <p>Coming soon...</p>
+    </section>
 
     <script>
-        const bgs = document.querySelectorAll('.bg');
-        let current = 0;
+        // Each screen has its own set of photos
+        const firstBgs = document.querySelectorAll('.bg');
+        const secondBgs = document.querySelectorAll('.bg2');
+
+        function showNext(bgs) {
+            const current = [...bgs].findIndex(bg => bg.classList.contains('active'));
+            bgs[current].classList.remove('active');
+            bgs[(current + 1) % bgs.length].classList.add('active');
+        }
 
         document.addEventListener('click', (e) => {
             // Don't cycle if clicking a link or button
-            if (e.target.closest('a, button')) return;
+            if (e.target.closest('a, button, #third, #extras')) return;
 
-            bgs[current].classList.remove('active');
-            current = (current + 1) % bgs.length;
-            bgs[current].classList.add('active');
+            showNext(e.target.closest('#second') ? secondBgs : firstBgs);
         });
 
         // ── MOUSE PARALLAX ──
